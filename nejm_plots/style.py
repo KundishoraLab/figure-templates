@@ -18,6 +18,7 @@ COLORS = {
     "blue": "#5D84C6",
     # point-range palette (dark and light steel blue)
     "dark_blue": "#2D6C9C",
+    "green": "#4C9A6A",       # Other KRAS (brain-avm, 2026-11-25): dark_blue read as the G12D teal
     "light_blue": "#6FA8D3",
     # trajectory palette
     "red": "#D9654B",

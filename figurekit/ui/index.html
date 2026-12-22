@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FigureKit Studio</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><b class="logo"><i></i><i></i><i></i><i></i></b><strong>FigureKit</strong><span class="separator"></span>Studio <small>1.3</small>
+<div class="grow"></div>
+<button id="new">New</button><button id="open">Open</button><button id="save">Save project</button>
+<button id="template">Save template</button><button id="export" class="solid">Export</button></header>
+<main>
+<aside id="left">
+<section><label>PROJECT</label><input id="name" aria-label="Project name">
+<div class="row"><button id="gallery">Demo</button><button id="paper">A–S study</button></div>
+<button id="compartments" class="wide" style="margin-top:7px">A–L compartments</button>
+<button id="uptake" class="wide" style="margin-top:7px">A–S cell uptake</button>
+<button id="outcomes" class="wide" style="margin-top:7px">A–Q APOA1 outcomes</button>
+<select id="layouts" hidden aria-label="Saved layouts" style="margin-top:10px"></select>
+<details><summary>Page &amp; notes</summary>
+<div class="pair"><div>Width<input type="number" id="width"></div><div>Height<input type="number" id="height"></div></div>
+<button id="resize" class="wide">Scale page &amp; boxes</button><textarea id="notes" rows="4" placeholder="Project notes"></textarea>
+</details></section>
+<section><label>REFERENCE</label>
+<button id="attach" class="upload wide">Paste or open image<br><small>⌘V / Ctrl+V · PNG, JPG, WebP</small></button>
+<div id="traceTools" hidden><div class="row fine">Overlay <input id="opacity" type="range" value="0" min="0" max="100" aria-label="Reference opacity"></div>
+<div class="row"><button id="suggest">Find panels</button><button id="detach">Clear</button></div>
+<p id="match"></p><p>Overlay is excluded from exports.</p></div>
+</section>
+<section><label>GRAPH LIBRARY <span id="total"></span></label>
+<input id="search" type="search" placeholder="Search graph types" aria-label="Search graph types">
+<button class="wide" id="reuse" style="margin-top:7px">Load panel template</button><div id="library"></div></section></aside>
+<article>
+<nav><button id="undo" aria-label="Undo">↶</button><button id="redo" aria-label="Redo">↷</button>
+<button id="draw">Draw panel</button><button id="grid">Arrange grid</button>
+<div class="grow"></div><select id="zoom" aria-label="Zoom"><option value="fit">Fit</option><option value=".5">50%</option><option value="1">100%</option><option value="1.5">150%</option></select></nav>
+<div id="stage"><div id="center"><div id="page">
+<img id="preview" draggable="false" alt=""><img id="overlay" draggable="false" alt=""><div id="boxes"></div>
+</div></div></div>
+<footer><span id="info"></span><span class="grow"></span><span id="status" role="status">Starting…</span></footer>
+</article>
+<aside id="right"><div id="inspector"></div></aside>
+</main>
+<dialog id="exportDialog">
+<h2>Export composite</h2><p id="sourceNote"></p>
+<div class="pair"><div>Width (inches)<input id="inches" type="number" step=".01"></div>
+<div>Resolution (DPI)<input id="dpi" value="440" type="number"></div></div>
+<p>PDF and SVG keep graphs as vectors. Image tiles retain their source resolution. Use Save project to keep editing.</p>
+<div class="row"><button id="cancel">Cancel</button><button class="format">PNG</button><button class="format">SVG</button><button class="format solid">PDF</button></div></dialog>
+<script src="app.js"></script></body></html>

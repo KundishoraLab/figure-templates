@@ -272,6 +272,7 @@ fk_volcano <- function(df, x_col = "log2fc", y_col = "pvalue",
       p <- p + ggrepel::geom_text_repel(
         data = lab, aes(label = .data[[label_col]], colour = .data$.dir),
         size = base_size / 3.5, fontface = "plain", max.overlaps = Inf,
+        min.segment.length = 0, box.padding = 0.5, point.padding = 0.2,
         segment.colour = "#888", segment.size = 0.3, show.legend = FALSE)
     } else {
       message("  [volcano] ggrepel not installed; labels may overlap")
@@ -333,6 +334,73 @@ fk_dotplot_pathway <- function(df, pathway_col = "pathway", nes_col = "NES",
     scale_size_continuous(range = c(1.5, 6), name = "-log10 FDR") +
     labs(x = x_label, y = NULL) +
     fk_theme_pub(base_size = base_size, grid = FALSE)
+}
+
+# ── Standardised GSEA dot plot (house contract) ──────────────────────────────
+# One entry point for every pathway panel in a paper, so they cannot drift apart.
+# The contract, deliberately opinionated:
+#   * ALWAYS symmetric: top n_up by NES AND top n_down by NES. The commonest GSEA-
+#     panel bug is selecting top-by-padj, which — when a contrast is mostly up —
+#     returns an all-up panel and the reader asks "where are the downregulated
+#     pathways?". Selecting by NES from both ends makes that impossible.
+#   * HALLMARK label cleanup by default (strip HALLMARK_/GOBP_, underscores→spaces).
+#   * red up / blue down, size by -log10 padj, centred diverging fill.
+# Takes a raw fgsea data.frame (cols pathway, NES, padj/pval). Thin wrapper over
+# fk_dotplot_pathway(sort_by="signed") so the styling stays identical to the rest
+# of figkit; this just fixes the selection contract and the label cleanup.
+fk_gsea_kundishora <- function(fgsea_res, n_up = 10, n_down = 10,
+                               pathway_col = "pathway", nes_col = "NES",
+                               padj_col = "padj", strip = "^(HALLMARK|GOBP|REACTOME|KEGG)_",
+                               base_size = 12, x_label = "NES", sig_line = 0.05,
+                               right_lab = NULL, left_lab = NULL,
+                               dir_cols = c(up = "#c51b8a", down = "#0a9396"),
+                               theme = fk_get_theme()) {
+  d <- as.data.frame(fgsea_res)
+  if (!padj_col %in% names(d) && "pval" %in% names(d)) padj_col <- "pval"
+  d[[nes_col]]  <- suppressWarnings(as.numeric(d[[nes_col]]))
+  d[[padj_col]] <- pmax(suppressWarnings(as.numeric(d[[padj_col]])), 1e-300)
+  d <- d[is.finite(d[[nes_col]]) & is.finite(d[[padj_col]]), , drop = FALSE]
+  if (!nrow(d)) stop("fk_gsea_kundishora: no finite rows")
+  d$.path <- gsub("_", " ", sub(strip, "", as.character(d[[pathway_col]])))
+  d$.path <- tools::toTitleCase(tolower(d$.path))
+  d$.nlp  <- -log10(d[[padj_col]])
+  # symmetric selection: top n_up positive-NES + top n_down negative-NES, by |NES|
+  up   <- utils::head(d[d[[nes_col]] > 0, , drop = FALSE][order(-d[[nes_col]][d[[nes_col]] > 0]), ], n_up)
+  down <- utils::head(d[d[[nes_col]] < 0, , drop = FALSE][order(d[[nes_col]][d[[nes_col]] < 0]), ], n_down)
+  sel  <- unique(rbind(up, down))
+  sel  <- sel[order(sel[[nes_col]]), , drop = FALSE]
+  sel$.path <- factor(sel$.path, levels = sel$.path)
+  # The house GSEA dot plot (matches gallery/02_dotplot_pathway.png):
+  #   x = NES, DOT COLOUR = NES on a diverging teal→white→magenta scale centred at 0 (the
+  #   magnitude AND direction of effect), DOT SIZE = -log10(FDR) (significance), black outline.
+  # Size legend is labelled with FDR values, not -log10 units.
+  lim  <- max(abs(sel[[nes_col]]), na.rm = TRUE)
+  fdrs <- c(0.05, 0.0025, 7.7e-06)
+  p <- ggplot2::ggplot(sel, ggplot2::aes(x = .data[[nes_col]], y = .data$.path)) +
+    ggplot2::geom_vline(xintercept = 0, linetype = "dotted", linewidth = 0.4, colour = "grey55") +
+    ggplot2::geom_point(ggplot2::aes(size = .data$.nlp, fill = .data[[nes_col]]),
+                        shape = 21, colour = "black", stroke = 0.4) +
+    ggplot2::scale_fill_gradient2(low = dir_cols[["down"]], mid = "white", high = dir_cols[["up"]],
+                                  midpoint = 0, limits = c(-lim, lim), name = x_label) +
+    ggplot2::scale_size_continuous(range = c(2, 7.5), name = "FDR",
+                                   breaks = -log10(fdrs),
+                                   labels = formatC(fdrs, format = "g", digits = 2)) +
+    ggplot2::labs(x = x_label, y = NULL) +
+    fk_theme_pub(base_size = base_size, grid = FALSE)
+  # optional coloured direction labels at the NES-axis ends (same convention as the volcanoes)
+  if (!is.null(right_lab) || !is.null(left_lab)) {
+    p <- p + ggplot2::coord_cartesian(clip = "off") +
+      ggplot2::theme(plot.margin = ggplot2::margin(6, 12, 30, 12))
+    if (!is.null(right_lab))
+      p <- p + ggplot2::annotate("text", x = lim, y = -Inf, vjust = 3.4, hjust = 1,
+                                 size = 3, fontface = "bold", colour = dir_cols[["up"]],
+                                 label = paste0(right_lab, " →"))
+    if (!is.null(left_lab))
+      p <- p + ggplot2::annotate("text", x = -lim, y = -Inf, vjust = 3.4, hjust = 0,
+                                 size = 3, fontface = "bold", colour = dir_cols[["down"]],
+                                 label = paste0("← ", left_lab))
+  }
+  p
 }
 
 # ── Lollipop ────────────────────────────────────────────────────────────────

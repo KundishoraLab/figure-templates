@@ -119,6 +119,24 @@ Every Python plot takes an `ax` and returns a summary dict, so panels compose
 into a figure with plain `plt.subplots` / `GridSpec`. (`network.py` is the
 exception — pycirclize and upsetplot build their own figures.)
 
+---
+
+## Multi-panel declarative composer (`figurekit` + `hao_panels`)
+
+Alongside `figkit` (single-panel matplotlib/ggplot2 helpers), this repo ships the
+reusable multi-panel layout engine imported from the *Science*-style spatial figure
+handoff:
+
+| Package | Role |
+|---|---|
+| `figurekit` | Portable JSON-backed multi-panel figure composer (`composer`, `design`, `engine`, `framed`, `matrix_sets`, `paired`, `serial_sections`, `spatial_images`, `specialized`, `starters`, `server` Studio UI). |
+| `figurekit.synthetic_guard` | `stamp_synthetic_watermark()` and `DataSlotContract` — ensures placeholder/synthetic assay renders are visually watermarked (`MOCK / SYNTHETIC`) and cleanly separated from measured builds. |
+| `hao_panels` | Reusable Hao et al. (*Science* 2024) spatial zoom (`spatial_zoom`, `spatial_scale`, `spatial_key`), dot-matrix gradient, stacked-bar (`stack_columns`), and portable panel placement (`project.place`) helpers. |
+
+Paper-specific figure scripts, tissue fixtures, and cohort rosters live in each
+manuscript repository (e.g., `brain-avm/avm-spatial-tx/figure_design/`) and import
+`figurekit` and `hao_panels` from here.
+
 ## Design decisions baked in
 
 These are the reason this is a library and not a pile of snippets. Each one
